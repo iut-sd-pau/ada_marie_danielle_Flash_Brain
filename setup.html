@@ -1,0 +1,139 @@
+<!DOCTYPE html><html><head><title>FLASH BRAIN</title><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<link rel="stylesheet" href="core.css">
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="i18n.js"></script><script src="engine.js"></script><script src="audio.js"></script>
+<style>
+body{padding-bottom:80px;}
+.shd{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--br);}
+.bk{width:36px;height:36px;border-radius:50%;background:var(--bc);border:1px solid var(--br);display:flex;align-items:center;justify-content:center;font-size:1.1rem;cursor:pointer;color:var(--tx);flex-shrink:0;transition:var(--t);}
+.bk:hover{border-color:var(--c);color:var(--c);}.sht{font-family:var(--ac);font-size:1.1rem;color:var(--c);}
+.sbody{width:100%;max-width:420px;display:flex;flex-direction:column;gap:18px;padding:22px 20px;}
+.panel{display:none;flex-direction:column;gap:16px;}.panel.active{display:flex;}
+.dg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.db{display:flex;flex-direction:column;align-items:center;gap:5px;padding:13px 8px;background:var(--bc);border:1px solid var(--br);border-radius:var(--rmd);cursor:pointer;color:var(--txd);transition:var(--t);}
+.db:hover{border-color:var(--brh);color:var(--tx);}.db.active{border-color:var(--go);background:rgba(255,209,102,.08);color:var(--go);box-shadow:0 0 12px rgba(255,209,102,.15);}
+.dbic{font-size:1.5rem;}.dbn{font-weight:700;font-size:.85rem;}.dbh{font-size:.64rem;color:var(--txf);}.db.active .dbh{color:rgba(255,209,102,.6);}
+.xpp{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--bc);border:1px solid var(--br);border-radius:var(--rmd);font-size:.82rem;}
+.xpv{font-weight:700;color:var(--pu);font-family:var(--ac);font-size:.9rem;}
+.cr{display:flex;align-items:center;justify-content:space-between;}.cc{display:flex;align-items:center;background:var(--bc);border:1px solid var(--br);border-radius:var(--rmd);overflow:hidden;}
+.cb{width:44px;height:44px;background:transparent;color:var(--tx);font-size:1.3rem;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;transition:var(--t);}.cb:hover{background:var(--cd);color:var(--c);}
+.cv{padding:0 20px;font-size:1.1rem;font-weight:700;color:var(--c);min-width:50px;text-align:center;}
+.plist{display:flex;flex-direction:column;gap:10px;max-height:30vh;overflow-y:auto;}
+.rrow{display:flex;gap:10px;}.rrow .f-input{flex:1;}
+.gbtn{padding:0 16px;height:48px;background:transparent;border:1px solid var(--brh);border-radius:var(--rmd);color:var(--tx);font-size:.85rem;cursor:pointer;white-space:nowrap;transition:var(--t);}.gbtn:hover{background:var(--cd);color:var(--c);border-color:var(--c);}
+.oi{padding:13px 15px;background:rgba(255,209,102,.06);border:1px solid rgba(255,209,102,.2);border-radius:var(--rmd);font-size:.8rem;color:var(--go);display:flex;gap:10px;}
+.sbox{padding:13px 15px;background:var(--bc);border:1px solid var(--br);border-radius:var(--rmd);display:flex;flex-direction:column;gap:10px;}
+.sbt{font-size:.72rem;font-weight:700;color:var(--txd);text-transform:uppercase;letter-spacing:.08em;}
+.srow2{display:flex;gap:8px;}.sbtn2{flex:1;padding:10px;background:var(--cd);border:1px solid var(--c);border-radius:var(--rsm);color:var(--c);font-size:.77rem;font-weight:600;cursor:pointer;transition:var(--t);}.sbtn2:hover{background:rgba(0,229,255,.2);}
+.dbox{padding:17px;background:linear-gradient(135deg,rgba(168,85,247,.1),rgba(0,229,255,.06));border:1px solid rgba(168,85,247,.3);border-radius:var(--rlg);display:flex;flex-direction:column;gap:8px;}
+.dbt{font-weight:700;color:var(--pu);font-size:.93rem;}.dbd{font-size:.78rem;color:var(--txd);line-height:1.5;}
+.dbr{padding:8px 14px;background:rgba(168,85,247,.08);border-radius:var(--rsm);font-size:.83rem;color:var(--pu);font-weight:600;}
+.lw{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px;}
+</style></head><body>
+<div class="ambient"><div class="ambient-orb orb-1"></div><div class="ambient-orb orb-2"></div><div class="ambient-orb orb-3"></div></div>
+<div class="page fade-in">
+<div class="shd"><button class="bk" onclick="history.back()">←</button><span class="sht" id="sht"></span></div>
+<div class="page-inner" style="align-items:center"><div class="sbody">
+  <!-- SOLO -->
+  <div class="panel" id="p-solo">
+    <div><div class="f-label" id="difflbl" style="margin-bottom:12px"></div>
+    <div class="dg">
+      <button class="db" data-d="easy" onclick="selD(this,'easy')"><span class="dbic">🌱</span><span class="dbn" id="dn0"></span><span class="dbh">10s</span></button>
+      <button class="db active" data-d="normal" onclick="selD(this,'normal')"><span class="dbic">⚡</span><span class="dbn" id="dn1"></span><span class="dbh">5s</span></button>
+      <button class="db" data-d="hard" onclick="selD(this,'hard')"><span class="dbic">💀</span><span class="dbn" id="dn2"></span><span class="dbh">3s</span></button>
+    </div></div>
+    <div class="xpp"><span id="xpplbl"></span><span class="xpv" id="xppv">+15 XP</span></div>
+  </div>
+  <!-- LOCAL -->
+  <div class="panel" id="p-local">
+    <div class="cr"><label class="f-label" style="margin:0" id="cntlbl"></label>
+    <div class="cc"><button class="cb" onclick="chg(-1)">−</button><span class="cv" id="cv">2</span><button class="cb" onclick="chg(1)">+</button></div></div>
+    <div class="plist" id="plist"></div>
+  </div>
+  <!-- ONLINE -->
+  <div class="panel" id="p-online">
+    <div class="oi"><span style="font-size:1.2rem;flex-shrink:0">🌐</span><span id="oitxt"></span></div>
+    <div><label class="f-label" id="pslbl"></label><input type="text" id="op" class="f-input" maxlength="20" autocomplete="off"></div>
+    <div><label class="f-label" id="rmlbl"></label>
+    <div class="rrow"><input type="text" id="rc" class="f-input" maxlength="6" autocomplete="off" oninput="updShare()"><button class="gbtn" onclick="genCode()" id="genbtn"></button></div></div>
+    <div class="sbox hidden" id="sbox">
+      <div class="sbt" id="shart"></div>
+      <div class="srow2">
+        <button class="sbtn2" onclick="copyLink()" id="clbtn"></button>
+        <button class="sbtn2" onclick="copyCode()" id="ccbtn"></button>
+      </div>
+    </div>
+  </div>
+  <!-- DAILY -->
+  <div class="panel" id="p-daily">
+    <div class="dbox"><div class="dbt" id="dbt"></div><div class="dbd" id="dbd"></div><div class="dbr" id="dbr"></div></div>
+  </div>
+  <div class="lw"><button class="btn-p" onclick="launch()" id="lbtn"></button></div>
+</div></div></div>
+<nav class="nav-bar">
+  <a class="nav-item active" data-nav="menu" href="menu.html"><span class="ni">🏠</span><span data-i18n="nav_home"></span></a>
+  <a class="nav-item " data-nav="world" href="world.html"><span class="ni">🌍</span><span data-i18n="nav_world"></span></a>
+  <a class="nav-item " data-nav="profile" href="profile.html"><span class="ni">👤</span><span data-i18n="nav_profile"></span></a>
+  <a class="nav-item " data-nav="settings" href="settings.html"><span class="ni">⚙️</span><span data-i18n="nav_settings"></span></a>
+</nav>
+<script>
+const DXP={easy:10,normal:15,hard:25,daily:30};
+const DR_FR=['Sans la lettre E','Sans la lettre A','6 lettres ou plus','Commence par une voyelle','Lettre double obligatoire','8 lettres ou plus','Sans la lettre S','Exactement 5 lettres','Sans la lettre R','Se termine par E'];
+const DR_EN=['No letter E','No letter A','6 letters or more','Starts with a vowel','Must contain a double letter','8 letters or more','No letter S','Exactly 5 letters','No letter R','Ends with E'];
+let MODE=sessionStorage.getItem('fb_mode')||'solo',DIFF='normal',PC=2;
+window.addEventListener('load',()=>{
+  Audio.init();
+  const profile=loadProfile();
+  const titles={solo:t('menu_solo_name'),local:t('menu_local_name'),online:t('menu_online_name'),daily:t('setup_daily_t')};
+  document.getElementById('sht').textContent=titles[MODE]||'';
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('p-'+MODE)?.classList.add('active');
+  document.getElementById('difflbl').textContent=t('setup_diff');
+  document.getElementById('dn0').textContent=t('setup_easy');
+  document.getElementById('dn1').textContent=t('setup_normal');
+  document.getElementById('dn2').textContent=t('setup_hard');
+  document.getElementById('xpplbl').textContent=t('setup_xp_lbl');
+  document.getElementById('cntlbl').textContent=t('setup_count');
+  document.getElementById('oitxt').textContent=t('setup_online_info');
+  document.getElementById('pslbl').textContent=t('setup_pseudo');
+  document.getElementById('rmlbl').textContent=t('setup_room');
+  document.getElementById('genbtn').textContent=t('setup_gen');
+  document.getElementById('shart').textContent=t('setup_share_t');
+  document.getElementById('clbtn').textContent=t('setup_copy_link');
+  document.getElementById('ccbtn').textContent=t('setup_copy_code');
+  document.getElementById('dbt').textContent=t('setup_daily_t');
+  document.getElementById('dbd').textContent=t('setup_daily_d');
+  document.getElementById('lbtn').textContent=t('setup_launch');
+  const dayIdx=Math.floor(Date.now()/86400000)%10;
+  const rules=getLang()==='en'?DR_EN:DR_FR;
+  const dr=rules[dayIdx];
+  document.getElementById('dbr').textContent=t('setup_rule_pfx')+' '+dr;
+  if(MODE==='daily')sessionStorage.setItem('fb_daily_rule',dr);
+  if(document.getElementById('op'))document.getElementById('op').value=profile.pseudo||'';
+  const pf=sessionStorage.getItem('fb_room_prefill');
+  if(pf&&MODE==='online'){document.getElementById('rc').value=pf;sessionStorage.removeItem('fb_room_prefill');updShare();}
+  if(MODE==='local')genPlayers();
+  updXP();setActiveNav('menu');
+});
+function selD(btn,d){DIFF=d;document.querySelectorAll('.db').forEach(b=>b.classList.toggle('active',b.dataset.d===d));updXP();SFX.tick();}
+function updXP(){const el=document.getElementById('xppv');if(el)el.textContent='+'+(DXP[MODE==='daily'?'daily':DIFF]||15)+' XP';}
+function chg(delta){PC=Math.max(2,Math.min(10,PC+delta));document.getElementById('cv').textContent=PC;genPlayers();SFX.tick();}
+function genPlayers(){
+  const c=document.getElementById('plist');if(!c)return;
+  const ex=Array.from(c.querySelectorAll('.pi')).map(i=>i.value);c.innerHTML='';
+  for(let i=1;i<=PC;i++){const row=document.createElement('div');row.className='';const inp=document.createElement('input');inp.type='text';inp.className='f-input pi';inp.placeholder=t('setup_player')+' '+i;inp.maxLength=20;inp.autocomplete='off';inp.value=ex[i-1]||'';row.appendChild(inp);c.appendChild(row);}
+}
+function genCode(){const code=Math.floor(1000+Math.random()*9000).toString();document.getElementById('rc').value=code;updShare();SFX.tick();}
+function updShare(){const code=document.getElementById('rc')?.value||'';document.getElementById('sbox')?.classList.toggle('hidden',!code);}
+function copyLink(){const code=document.getElementById('rc')?.value||'';const url=location.origin+location.pathname.replace('setup.html','index.html')+'?room='+code;navigator.clipboard?.writeText(url).then(()=>showToast(t('setup_copied_link'),'success')).catch(()=>showToast(url,'info',5000));SFX.copy();}
+function copyCode(){const code=document.getElementById('rc')?.value||'';navigator.clipboard?.writeText(code).then(()=>showToast(t('setup_copied_code'),'success')).catch(()=>showToast(code,'info',4000));SFX.copy();}
+function launch(){
+  const profile=loadProfile();
+  const cfg={mode:MODE,diff:DIFF,players:[],roomCode:''};
+  if(MODE==='solo'||MODE==='daily'){cfg.players=[profile.pseudo||'Agent'];}
+  else if(MODE==='local'){document.querySelectorAll('.pi').forEach((inp,i)=>cfg.players.push(inp.value.trim()||t('setup_player')+' '+(i+1)));}
+  else{const ps=document.getElementById('op')?.value.trim();const code=document.getElementById('rc')?.value.trim();if(!ps){showToast(t('setup_err_pseudo'),'warn');return;}if(!code){showToast(t('setup_err_room'),'warn');return;}cfg.players=[ps];cfg.roomCode=code;}
+  sessionStorage.setItem('fb_config',JSON.stringify(cfg));SFX.navigate();window.location.href='game.html';
+}
+</script></body></html>
